@@ -82,6 +82,12 @@ type Customer struct {
     Maxioid                     Optional[string]               `json:"maxioid"`
     // The ID of the Branding Theme assigned to this customer as the customer's default Branding Theme. This customer-level Branding Theme is used when a subscription does not have its own subscription-level Branding Theme.  Available only when Branding Themes are enabled for the site.
     BrandingThemeId             Optional[int]                  `json:"branding_theme_id"`
+    // The kind of electronic address held by the customer, such as `ovt_fi` or `addressing_line_fr`. Returned as `null` when the customer has no electronic address.
+    ElectronicAddressKind       Optional[string]               `json:"electronic_address_kind"`
+    // The customer's electronic address identifier value. Returned as `null` when the customer has no electronic address.
+    ElectronicAddressValue      Optional[string]               `json:"electronic_address_value"`
+    // The customer's autopay enrollment mode: `disabled`, `manual_enroll`, or `auto_enroll`. Returned as `null` when no mode is set. This field is omitted on sites without invoice-centric billing.
+    AutopayEnrollment           Optional[string]               `json:"autopay_enrollment"`
     AdditionalProperties        map[string]interface{}         `json:"_"`
 }
 
@@ -89,8 +95,8 @@ type Customer struct {
 // providing a human-readable string representation useful for logging, debugging or displaying information.
 func (c Customer) String() string {
     return fmt.Sprintf(
-    	"Customer[FirstName=%v, LastName=%v, Email=%v, CcEmails=%v, Organization=%v, Reference=%v, Id=%v, CreatedAt=%v, UpdatedAt=%v, Address=%v, Address2=%v, City=%v, State=%v, StateName=%v, Zip=%v, Country=%v, CountryName=%v, Phone=%v, Verified=%v, PortalCustomerCreatedAt=%v, PortalInviteLastSentAt=%v, PortalInviteLastAcceptedAt=%v, TaxExempt=%v, Surcharging=%v, VatNumber=%v, VatCountry=%v, EntityIdentifierKind=%v, EntityIdentifierValue=%v, ParentId=%v, Locale=%v, DefaultSubscriptionGroupUid=%v, SalesforceId=%v, TaxExemptReason=%v, DefaultAutoRenewalProfileId=%v, Maxioid=%v, BrandingThemeId=%v, AdditionalProperties=%v]",
-    	c.FirstName, c.LastName, c.Email, c.CcEmails, c.Organization, c.Reference, c.Id, c.CreatedAt, c.UpdatedAt, c.Address, c.Address2, c.City, c.State, c.StateName, c.Zip, c.Country, c.CountryName, c.Phone, c.Verified, c.PortalCustomerCreatedAt, c.PortalInviteLastSentAt, c.PortalInviteLastAcceptedAt, c.TaxExempt, c.Surcharging, c.VatNumber, c.VatCountry, c.EntityIdentifierKind, c.EntityIdentifierValue, c.ParentId, c.Locale, c.DefaultSubscriptionGroupUid, c.SalesforceId, c.TaxExemptReason, c.DefaultAutoRenewalProfileId, c.Maxioid, c.BrandingThemeId, c.AdditionalProperties)
+    	"Customer[FirstName=%v, LastName=%v, Email=%v, CcEmails=%v, Organization=%v, Reference=%v, Id=%v, CreatedAt=%v, UpdatedAt=%v, Address=%v, Address2=%v, City=%v, State=%v, StateName=%v, Zip=%v, Country=%v, CountryName=%v, Phone=%v, Verified=%v, PortalCustomerCreatedAt=%v, PortalInviteLastSentAt=%v, PortalInviteLastAcceptedAt=%v, TaxExempt=%v, Surcharging=%v, VatNumber=%v, VatCountry=%v, EntityIdentifierKind=%v, EntityIdentifierValue=%v, ParentId=%v, Locale=%v, DefaultSubscriptionGroupUid=%v, SalesforceId=%v, TaxExemptReason=%v, DefaultAutoRenewalProfileId=%v, Maxioid=%v, BrandingThemeId=%v, ElectronicAddressKind=%v, ElectronicAddressValue=%v, AutopayEnrollment=%v, AdditionalProperties=%v]",
+    	c.FirstName, c.LastName, c.Email, c.CcEmails, c.Organization, c.Reference, c.Id, c.CreatedAt, c.UpdatedAt, c.Address, c.Address2, c.City, c.State, c.StateName, c.Zip, c.Country, c.CountryName, c.Phone, c.Verified, c.PortalCustomerCreatedAt, c.PortalInviteLastSentAt, c.PortalInviteLastAcceptedAt, c.TaxExempt, c.Surcharging, c.VatNumber, c.VatCountry, c.EntityIdentifierKind, c.EntityIdentifierValue, c.ParentId, c.Locale, c.DefaultSubscriptionGroupUid, c.SalesforceId, c.TaxExemptReason, c.DefaultAutoRenewalProfileId, c.Maxioid, c.BrandingThemeId, c.ElectronicAddressKind, c.ElectronicAddressValue, c.AutopayEnrollment, c.AdditionalProperties)
 }
 
 // MarshalJSON implements the json.Marshaler interface for Customer.
@@ -99,7 +105,7 @@ func (c Customer) MarshalJSON() (
     []byte,
     error) {
     if err := DetectConflictingProperties(c.AdditionalProperties,
-        "first_name", "last_name", "email", "cc_emails", "organization", "reference", "id", "created_at", "updated_at", "address", "address_2", "city", "state", "state_name", "zip", "country", "country_name", "phone", "verified", "portal_customer_created_at", "portal_invite_last_sent_at", "portal_invite_last_accepted_at", "tax_exempt", "surcharging", "vat_number", "vat_country", "entity_identifier_kind", "entity_identifier_value", "parent_id", "locale", "default_subscription_group_uid", "salesforce_id", "tax_exempt_reason", "default_auto_renewal_profile_id", "maxioid", "branding_theme_id"); err != nil {
+        "first_name", "last_name", "email", "cc_emails", "organization", "reference", "id", "created_at", "updated_at", "address", "address_2", "city", "state", "state_name", "zip", "country", "country_name", "phone", "verified", "portal_customer_created_at", "portal_invite_last_sent_at", "portal_invite_last_accepted_at", "tax_exempt", "surcharging", "vat_number", "vat_country", "entity_identifier_kind", "entity_identifier_value", "parent_id", "locale", "default_subscription_group_uid", "salesforce_id", "tax_exempt_reason", "default_auto_renewal_profile_id", "maxioid", "branding_theme_id", "electronic_address_kind", "electronic_address_value", "autopay_enrollment"); err != nil {
         return []byte{}, err
     }
     return json.Marshal(c.toMap())
@@ -344,6 +350,27 @@ func (c Customer) toMap() map[string]any {
             structMap["branding_theme_id"] = nil
         }
     }
+    if c.ElectronicAddressKind.IsValueSet() {
+        if c.ElectronicAddressKind.Value() != nil {
+            structMap["electronic_address_kind"] = c.ElectronicAddressKind.Value()
+        } else {
+            structMap["electronic_address_kind"] = nil
+        }
+    }
+    if c.ElectronicAddressValue.IsValueSet() {
+        if c.ElectronicAddressValue.Value() != nil {
+            structMap["electronic_address_value"] = c.ElectronicAddressValue.Value()
+        } else {
+            structMap["electronic_address_value"] = nil
+        }
+    }
+    if c.AutopayEnrollment.IsValueSet() {
+        if c.AutopayEnrollment.Value() != nil {
+            structMap["autopay_enrollment"] = c.AutopayEnrollment.Value()
+        } else {
+            structMap["autopay_enrollment"] = nil
+        }
+    }
     return structMap
 }
 
@@ -355,7 +382,7 @@ func (c *Customer) UnmarshalJSON(input []byte) error {
     if err != nil {
     	return err
     }
-    additionalProperties, err := ExtractAdditionalProperties[interface{}](input, "first_name", "last_name", "email", "cc_emails", "organization", "reference", "id", "created_at", "updated_at", "address", "address_2", "city", "state", "state_name", "zip", "country", "country_name", "phone", "verified", "portal_customer_created_at", "portal_invite_last_sent_at", "portal_invite_last_accepted_at", "tax_exempt", "surcharging", "vat_number", "vat_country", "entity_identifier_kind", "entity_identifier_value", "parent_id", "locale", "default_subscription_group_uid", "salesforce_id", "tax_exempt_reason", "default_auto_renewal_profile_id", "maxioid", "branding_theme_id")
+    additionalProperties, err := ExtractAdditionalProperties[interface{}](input, "first_name", "last_name", "email", "cc_emails", "organization", "reference", "id", "created_at", "updated_at", "address", "address_2", "city", "state", "state_name", "zip", "country", "country_name", "phone", "verified", "portal_customer_created_at", "portal_invite_last_sent_at", "portal_invite_last_accepted_at", "tax_exempt", "surcharging", "vat_number", "vat_country", "entity_identifier_kind", "entity_identifier_value", "parent_id", "locale", "default_subscription_group_uid", "salesforce_id", "tax_exempt_reason", "default_auto_renewal_profile_id", "maxioid", "branding_theme_id", "electronic_address_kind", "electronic_address_value", "autopay_enrollment")
     if err != nil {
     	return err
     }
@@ -430,6 +457,9 @@ func (c *Customer) UnmarshalJSON(input []byte) error {
     c.DefaultAutoRenewalProfileId = temp.DefaultAutoRenewalProfileId
     c.Maxioid = temp.Maxioid
     c.BrandingThemeId = temp.BrandingThemeId
+    c.ElectronicAddressKind = temp.ElectronicAddressKind
+    c.ElectronicAddressValue = temp.ElectronicAddressValue
+    c.AutopayEnrollment = temp.AutopayEnrollment
     return nil
 }
 
@@ -471,4 +501,7 @@ type tempCustomer  struct {
     DefaultAutoRenewalProfileId Optional[int]                  `json:"default_auto_renewal_profile_id"`
     Maxioid                     Optional[string]               `json:"maxioid"`
     BrandingThemeId             Optional[int]                  `json:"branding_theme_id"`
+    ElectronicAddressKind       Optional[string]               `json:"electronic_address_kind"`
+    ElectronicAddressValue      Optional[string]               `json:"electronic_address_value"`
+    AutopayEnrollment           Optional[string]               `json:"autopay_enrollment"`
 }

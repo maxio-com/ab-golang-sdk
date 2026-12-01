@@ -230,7 +230,7 @@ func (e EventBasedBillingListSegmentsErrors) String() string {
 // EventBasedBillingSegment is a custom error.
 type EventBasedBillingSegment struct {
     https.ApiError
-    Errors         models.EventBasedBillingSegmentError `json:"errors"`
+    Errors         models.EventBasedBillingSegmentErrorDetails `json:"errors"`
 }
 
 // NewEventBasedBillingSegment is a constructor for EventBasedBillingSegment.

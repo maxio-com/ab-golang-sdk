@@ -1,9 +1,9 @@
 
-# Event Based Billing Segment Error
+# Event Based Billing Segment Error Details
 
 ## Structure
 
-`EventBasedBillingSegmentError`
+`EventBasedBillingSegmentErrorDetails`
 
 ## Fields
 
@@ -22,13 +22,13 @@ import (
 )
 
 func main() {
-    eventBasedBillingSegmentError := models.EventBasedBillingSegmentError{
+    eventBasedBillingSegmentErrorDetails := models.EventBasedBillingSegmentErrorDetails{
         Segments:             map[string]interface{}{
             "key0": interface{}("[key1, val1][key2, val2]"),
-            "key1": interface{}("[key1, val1][key2, val2]"),
         },
         PricePoint:           []string{
             "price_point4",
+            "price_point5",
         },
     }
 
