@@ -227,6 +227,37 @@ func (e EventBasedBillingListSegmentsErrors) String() string {
     	prefixTrimmed, e.Errors)
 }
 
+// EventBasedBillingSegment is a custom error.
+type EventBasedBillingSegment struct {
+    https.ApiError
+    Errors         models.EventBasedBillingSegmentError `json:"errors"`
+}
+
+// NewEventBasedBillingSegment is a constructor for EventBasedBillingSegment.
+// It creates and returns a pointer to a new EventBasedBillingSegment instance with the given statusCode and body.
+func NewEventBasedBillingSegment(apiError https.ApiError) error {
+    return &EventBasedBillingSegment{
+		ApiError: apiError,
+    }
+}
+
+// Error implements the Error method for the error interface.
+// It returns a formatted error message for EventBasedBillingSegment.
+func (e EventBasedBillingSegment) Error() string {
+    return fmt.Sprintf("EventBasedBillingSegment occured: %v", e.Message)
+}
+
+// String implements the fmt.Stringer interface for EventBasedBillingSegment,
+// providing a human-readable string representation useful for logging, debugging or displaying information.
+func (e EventBasedBillingSegment) String() string {
+    suffixTrimmed := strings.TrimSuffix(e.ApiError.String(), "]")
+    prefixTrimmed := strings.TrimPrefix(suffixTrimmed, "ApiError[")
+    
+    return fmt.Sprintf(
+    	"EventBasedBillingSegment[%v, Errors=%v]",
+    	prefixTrimmed, e.Errors)
+}
+
 // EventBasedBillingSegmentWriteErrorResponse is a custom error.
 // Errors returned when creating or updating a single segment. Validation problems use the per-field error map; a write to a subscription's custom price point returns a `price_point` error.
 type EventBasedBillingSegmentWriteErrorResponse struct {
